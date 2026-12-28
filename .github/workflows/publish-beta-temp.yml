@@ -1,0 +1,23 @@
+name: Publish beta temp
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download parts, reassemble, validate and clobber
+        run: |
+          set -euo pipefail
+          curl -fL "https://muse.ai/files/1088424871018218/1219464917314210/pfs1ern1dre3r665hpfntdyq/Qtecnico_v1.apk.part-00" -o part-00
+          curl -fL "https://muse.ai/files/1088424871018218/1828754242589043/1woet858kdqlxadqggx8t6qk/Qtecnico_v1.apk.part-01" -o part-01
+          curl -fL "https://muse.ai/files/1088424871018218/3042957329436711/4t1bxouku62a3yx9j7mhwt7e/Qtecnico_v1.apk.part-02" -o part-02
+          curl -fL "https://muse.ai/files/1088424871018218/2146829289292881/j35rvcuodze2hddkmq1j6ty9/Qtecnico_v1.apk.part-03" -o part-03
+          cat part-00 part-01 part-02 part-03 > Qtecnico_v1.apk
+          echo "0539e68f0b425d7acc440c4b0ef4b76dbdd1684a3f40f5fb6b6e867301c8331a  Qtecnico_v1.apk" | sha256sum -c -
+          ls -lh Qtecnico_v1.apk
+          sha256sum Qtecnico_v1.apk
+          gh release upload beta-2026-12-28 Qtecnico_v1.apk --clobber --repo lucasqvdo/qtecnico-releases
+          gh release view beta-2026-12-28 --repo lucasqvdo/qtecnico-releases
