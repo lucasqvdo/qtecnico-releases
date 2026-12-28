@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -11,7 +12,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          curl -fL "https://expo.dev/artifacts/eas/2mS6gXqW7GqjJp4p7o7FvX.apk" -o Qtecnico_v1.apk
+          gh run download 52330280760 --repo lucasqvdo/qtecnico_expo -n QTECNICO-production-apk -D artifact
+          find artifact -type f -ls
+          APK=$(find artifact -name '*.apk' | head -n 1)
+          test -n "$APK"
+          cp "$APK" Qtecnico_v1.apk
           ls -lh Qtecnico_v1.apk
           file Qtecnico_v1.apk
           gh release create beta-2026-12-28 Qtecnico_v1.apk --repo "$GITHUB_REPOSITORY" --title "QTécnico Beta 28/12/2026" --prerelease --notes "Build beta QTécnico de 28/12/2026. Build Expo 956323aa-9c0b-4c7f-947a-479d8f98b315, perfil production-apk, API https://qtecnico.com.br/api. APK para testes beta (pré-release)."
