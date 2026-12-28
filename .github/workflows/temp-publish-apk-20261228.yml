@@ -1,0 +1,23 @@
+name: Temp publish APK 2026-12-28
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download, join, verify and upload APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o part-00 "https://muse.ai/files/1088424871018218/2181582249165863/n3glzd0kb8tccukndmuuq2az/Qtecnico_v1.apk.part-00"
+          curl -fL --retry 3 -o part-01 "https://muse.ai/files/1088424871018218/1800453277702136/pss2d1wrchyfsbarh9oa0us2/Qtecnico_v1.apk.part-01"
+          curl -fL --retry 3 -o part-02 "https://muse.ai/files/1088424871018218/1805250303910402/fnxucs9xp8ufvk2mf03dj9dp/Qtecnico_v1.apk.part-02"
+          curl -fL --retry 3 -o part-03 "https://muse.ai/files/1088424871018218/1453173577889700/yfcvgn53agk2tn2oi2w4kgh7/Qtecnico_v1.apk.part-03"
+          cat part-00 part-01 part-02 part-03 > Qtecnico_v1.apk
+          ls -l Qtecnico_v1.apk
+          echo "0a0a118b30047ea729b658598072b6c88b0e39b497e38025c109370b7f3660bd  Qtecnico_v1.apk" | sha256sum -c -
+          gh release upload beta-2026-12-28 Qtecnico_v1.apk --clobber --repo "$GITHUB_REPOSITORY"
+          gh release view beta-2026-12-28 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | [.name, .size, (.digest // "")] | @tsv'
