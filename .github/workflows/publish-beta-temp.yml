@@ -1,0 +1,28 @@
+name: Publish beta APK (temporary)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/publish-beta-temp.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download parts, verify and upload build 35
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl -fL -o part-00 "https://muse.ai/files/1088424871018218/2239299643644264/9dnlc90qerrvqz8ml4seawsg/Qtecnico_v1.apk.part-00"
+          curl -fL -o part-01 "https://muse.ai/files/1088424871018218/1729735105182816/tugvn7xc6rlplmz87fjozlsf/Qtecnico_v1.apk.part-01"
+          curl -fL -o part-02 "https://muse.ai/files/1088424871018218/1970040357678190/nmdt0t2fo9b4i5o9qu1k48pr/Qtecnico_v1.apk.part-02"
+          curl -fL -o part-03 "https://muse.ai/files/1088424871018218/2039180394086763/x6vfkpulp11oqp88g6z5ws82/Qtecnico_v1.apk.part-03"
+          cat part-00 part-01 part-02 part-03 > Qtecnico_v1.apk
+          ls -lh Qtecnico_v1.apk
+          echo "313e698bd48b74136205f0ff257da9d9b74d735f7e229301356501ebed8b37a3  Qtecnico_v1.apk" | sha256sum -c -
+          gh release upload beta-2026-12-28 Qtecnico_v1.apk --repo lucasqvdo/qtecnico-releases --clobber
+          digest=$(gh api repos/lucasqvdo/qtecnico-releases/releases/tags/beta-2026-12-28 --jq '.assets[] | select(.name=="Qtecnico_v1.apk") | .digest')
+          echo "asset digest: $digest"
+          test "$digest" = "sha256:313e698bd48b74136205f0ff257da9d9b74d735f7e229301356501ebed8b37a3"
