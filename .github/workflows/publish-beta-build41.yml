@@ -1,0 +1,23 @@
+name: Publish beta APK build 41
+on:
+  push:
+    paths:
+      - .github/workflows/publish-beta-build41.yml
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download parts and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl -fL "https://muse.ai/files/1088424871018218/1504793785190152/woe56rw35cr784h1rbg51by2/part-00" -o part-00
+          curl -fL "https://muse.ai/files/1088424871018218/4635750803358667/1gf6k7iveee0yeap8q1fhkir/part-01" -o part-01
+          curl -fL "https://muse.ai/files/1088424871018218/27880228795008508/w0hmqf2six4ql9805jrgaffv/part-02" -o part-02
+          curl -fL "https://muse.ai/files/1088424871018218/1224309206601145/ge6vy8pzxt6ov8hm02ufudt5/part-03" -o part-03
+          cat part-00 part-01 part-02 part-03 > Qtecnico_v1.apk
+          echo "46a9e0c982adcdb86ed5bb550c5c47024344b47e64d204cb62ab21778b7dce3a  Qtecnico_v1.apk" | sha256sum -c -
+          gh release upload beta-2026-12-28 Qtecnico_v1.apk --clobber --repo lucasqvdo/qtecnico-releases
